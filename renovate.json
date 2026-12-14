@@ -1,23 +1,5 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", "helpers:pinGitHubActionDigests", "docker:pinDigests"],
-  "minimumReleaseAge": "7 days",
-  "internalChecksFilter": "strict",
-  "vulnerabilityAlerts": {
-    "enabled": true,
-    "minimumReleaseAge": null,
-    "labels": ["security"]
-  },
-  "postUpdateOptions": ["gomodTidy"],
-  "packageRules": [
-    {
-      "matchFileNames": ["tools/**"],
-      "groupName": "go tools"
-    },
-    {
-      "matchUpdateTypes": ["minor", "patch", "digest"],
-      "groupName": "non-major",
-      "schedule": ["before 6am on monday"]
-    }
-  ]
+  "description": "Policy lives in the template's shared preset. Projects made from the template keep this line and receive policy updates; to freeze it, append #<commit-sha>, or replace this file with the preset's content.",
+  "extends": ["github>WayneNani/go-rls-template//.github/renovate/preset"]
 }
