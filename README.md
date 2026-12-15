@@ -200,13 +200,36 @@ correlation only. Without an endpoint nothing is recorded or exported. Shutdown 
 - Rate limits are per client IP as seen by the server. Behind a reverse proxy, read the client IP
   from the proxy's header in `internal/ratelimit` first, or every user shares one bucket.
 
+## Dependency updates
+
+Renovate opens the update PRs. `renovate.json` only extends the shared policy in
+`.github/renovate/preset.json`, so a project made from this template keeps receiving policy
+changes from the template repository (it is public, so the line works in any copy). To freeze
+the policy, append `#<commit-sha>` to the `extends` entry, or replace `renovate.json` with the
+preset's content.
+
+- Everything is pinned (actions and images by digest, `go.mod`, pnpm lockfile) and new releases
+  wait 7 days, like pnpm's own cooldown. Security fixes (GitHub alerts and OSV, which also covers
+  Go modules) skip the cooldown and the schedule.
+- Weekly PRs on Monday morning: patch and digest updates, minor updates, Go tools, code
+  generators (`make generate` if the `check` job fails). The Go toolchain (`go` directive in every
+  `go.mod`, golang image) waits only one day. Majors get one PR each.
+- Patch PRs use GitHub auto-merge ("Allow auto-merge" in the repository settings): they merge
+  once a Code Owner approved and every required check is green. Nothing merges without review.
+- Prefer the Mend-hosted app to a self-hosted Renovate: no token of yours to store and rotate,
+  and the hosted app does not run `postUpgradeTasks` or install scripts. Install it for selected
+  repositories only. Renovate can push branches and open PRs, but the ruleset keeps it from
+  pushing to the default branch, and its branches run CI like any other PR. Keep deployment
+  secrets in environments that only the default branch and release tags may use.
+
 ## Before the first push
 
 1. `make init` (if not done) and replace `@your-org/...` in `.github/CODEOWNERS`.
 2. Push, then `scripts/github-ruleset.sh OWNER/REPO`: PRs only, Code Owner review, all CI checks
    required, no bypass; release tags only by admins. `dependency-review` needs GitHub Advanced
    Security on private repositories (see the script).
-3. Enable Renovate, Dependabot alerts and secret scanning with push protection.
+3. Install the [Renovate GitHub app](https://github.com/apps/renovate) for this repository only
+   (see "Dependency updates"), and enable Dependabot alerts and secret scanning with push protection.
 4. Production: create `app_owner` / `app_rw` with real secrets, run `cmd/migrate` as `app_owner`
    before each deploy, run the server as `app_rw` with `sslmode=verify-full`. Never set `INSECURE_DEV`.
 

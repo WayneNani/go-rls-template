@@ -1,0 +1,170 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "go-rls-template dependency policy: pinned by digest, 7-day cooldown, grouped weekly updates, security fixes at once. Projects made from the template extend this file.",
+  "extends": [
+    "config:best-practices"
+  ],
+  "labels": [
+    "dependencies"
+  ],
+  "minimumReleaseAge": "7 days",
+  "internalChecksFilter": "strict",
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "minimumReleaseAge": null,
+    "schedule": [
+      "at any time"
+    ],
+    "labels": [
+      "dependencies",
+      "security"
+    ],
+    "prBodyNotes": [
+      "Security fix: released without the 7-day cooldown. pnpm still enforces its own cooldown (`frontend/pnpm-workspace.yaml`): if the lockfile update fails, add the package to `minimumReleaseAgeExclude` in this PR."
+    ]
+  },
+  "postUpdateOptions": [
+    "gomodTidy",
+    "gomodUpdateImportPaths"
+  ],
+  "customManagers": [
+    {
+      "description": "zizmor, run through pipx in ci.yml",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/[^/]+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "pipx run zizmor==(?<currentValue>[^\\s]+)"
+      ],
+      "depNameTemplate": "zizmor",
+      "datasourceTemplate": "pypi"
+    },
+    {
+      "description": "cosign binary installed by sigstore/cosign-installer in release.yml",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/[^/]+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "cosign-release: (?<currentValue>v[^\\s]+)"
+      ],
+      "depNameTemplate": "sigstore/cosign",
+      "datasourceTemplate": "github-releases"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "One cooldown for everything; overrides the shorter npm cooldown of config:best-practices so Renovate and pnpm (minimumReleaseAge 10080) agree.",
+      "matchPackageNames": [
+        "*"
+      ],
+      "minimumReleaseAge": "7 days"
+    },
+    {
+      "description": "Minor updates: one PR a week.",
+      "matchUpdateTypes": [
+        "minor"
+      ],
+      "groupName": "minor updates",
+      "schedule": [
+        "before 6am on monday"
+      ]
+    },
+    {
+      "description": "Patch, digest and pin updates: one PR a week. Auto-merge only through GitHub auto-merge, i.e. after Code Owner approval and green required checks (scripts/github-ruleset.sh has no bypass).",
+      "matchUpdateTypes": [
+        "patch",
+        "digest",
+        "pin",
+        "pinDigest"
+      ],
+      "groupName": "patch and digest updates",
+      "schedule": [
+        "before 6am on monday"
+      ],
+      "automerge": true,
+      "platformAutomerge": true
+    },
+    {
+      "description": "0.x patch releases may break: no auto-merge.",
+      "matchUpdateTypes": [
+        "patch"
+      ],
+      "matchCurrentVersion": "/^v?0\\./",
+      "automerge": false
+    },
+    {
+      "description": "Development tools (tools/*/go.mod) are not shipped: one PR for all of them.",
+      "matchFileNames": [
+        "tools/**"
+      ],
+      "groupName": "go tools"
+    },
+    {
+      "description": "Code generators and their runtimes move together; generated code in gen/ and frontend/src/gen/ must be regenerated.",
+      "matchPackageNames": [
+        "google.golang.org/protobuf",
+        "connectrpc.com/**",
+        "buf.build/**",
+        "github.com/bufbuild/buf",
+        "github.com/sqlc-dev/sqlc",
+        "@bufbuild/**",
+        "@connectrpc/**"
+      ],
+      "groupName": "code generation",
+      "automerge": false,
+      "prBodyNotes": [
+        "Generated code may change: if the `check` job fails at \"Generated code matches proto and SQL\", run `make generate` on this branch and push."
+      ]
+    },
+    {
+      "description": "Go toolchain: the go directive in every go.mod, the golang image and setup-go move together. Go point releases are mostly security fixes, so they wait one day instead of seven and are not held to the weekly schedule.",
+      "matchDatasources": [
+        "golang-version",
+        "go",
+        "docker"
+      ],
+      "matchPackageNames": [
+        "go",
+        "golang"
+      ],
+      "groupName": "Go toolchain",
+      "minimumReleaseAge": "1 day",
+      "schedule": [
+        "at any time"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "Keep the go directive current (Renovate leaves it alone by default).",
+      "matchManagers": [
+        "gomod"
+      ],
+      "matchDepTypes": [
+        "golang",
+        "toolchain"
+      ],
+      "rangeStrategy": "bump"
+    },
+    {
+      "description": "Node.js: the node image and setup-node move together.",
+      "matchDatasources": [
+        "node-version",
+        "docker"
+      ],
+      "matchPackageNames": [
+        "node"
+      ],
+      "groupName": "Node.js runtime"
+    },
+    {
+      "description": "Major updates: one PR each, never auto-merged.",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "automerge": false
+    }
+  ]
+}
