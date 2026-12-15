@@ -1,7 +1,7 @@
 # Local development only. Images pinned by digest; Renovate updates them.
 services:
   db:
-    image: postgres:18-alpine@sha256:c69207a837b37339d626d730b7fe0cdd5445733fa1a9f61a65c0297a525e761f
+    image: postgres:18-alpine@sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58
     environment:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: app
@@ -19,7 +19,7 @@ services:
   # Stand-in for a real IdP: any username becomes the subject, optional claims
   # (e.g. {"groups": ["acme-editors"]}) can be typed on the login form.
   idp:
-    image: ghcr.io/navikt/mock-oauth2-server@sha256:d18e332ee200144a0a9a109d66676f050bd5f91568b8e7cf7d108d6b0c70cfa3
+    image: ghcr.io/navikt/mock-oauth2-server:7.0.1@sha256:eb07a0a65007c34c40c7b849592a47e6299128a514a5c6c582a53451cc6e3390
     environment:
       SERVER_PORT: "8080"
       JSON_CONFIG: '{"interactiveLogin": true}'
